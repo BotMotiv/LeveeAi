@@ -1,21 +1,37 @@
 # LeveeAI
 
-LeveeAI is a browser-first AI workspace. Its core language model runs on the visitor's device using WebGPU; it does not require Ollama, Python, a local server, or a hosted inference API.
+**Your AI. Your Device. Your Rules.**
 
-## Goals
+LeveeAI is a local-first AI workspace. The language model runs in the visitor's browser using WebGPU through [MLC WebLLM](https://github.com/mlc-ai/web-llm). Cloud hosting serves the website and public model assets; it does not perform chat inference.
 
-- Zero-install experience: open the website and use the built-in tools.
-- Browser-local LLM inference with capability detection and model selection.
-- Browser-side PDF and DOCX creation and document reading.
-- Optional online web research.
-- Optional local image generation when browser hardware and model support make it practical.
+## Current application
+
+- Browser-local model catalogue and WebGPU model loading.
+- Streaming local chat with conversation history stored in the browser.
+- Optional, user-triggered web research. Only the query is sent to a third-party text extraction relay; private chat history and attached files are not sent with it.
+- Local text, Markdown, CSV, JSON, PDF and DOCX extraction (PDF/DOCX libraries are loaded when needed).
+- Browser-side PDF, DOCX and TXT conversation export.
+- Offline mode, ask-first internet setting, clearable local history, responsive interface and reduced-motion support.
+- Lightweight animated ambient background with a CSS/2D experience; no 3D renderer is required for the core workflow.
+
+## Run it
+
+This is a static browser application. Serve the repository root over HTTP (for example, with any static file server) or deploy it to Cloudflare Pages. Open `index.html` in a modern browser with WebGPU support (current Chrome/Edge desktop recommended).
+
+No Ollama, Python, local inference server, API key, or account is required. The initial model download can be several GB; the chosen model is cached by the browser when supported. Actual model availability and performance depend on the browser, GPU, memory, and WebGPU implementation.
+
+## Privacy boundaries
+
+- Chat inference runs in the browser. Conversation history is stored in browser localStorage when enabled.
+- File extraction and document export run in the browser. Files are not uploaded by these features.
+- The website and JavaScript dependencies are downloaded from hosting/CDN providers.
+- When the user explicitly triggers web research, the search query is sent to the configured public web-reading relay. Retrieved public page text is then passed into the local model. Never include private chat history or file contents in a web request.
+- Browser extensions, device compromise, browser sync, shared computers, and external dependencies are outside this app's control. Do not promise absolute security or zero data exposure.
+
+## Model and dependency licensing
+
+WebLLM, model weights, fonts and browser libraries have their own licenses and terms. Review the exact selected model's license and all third-party dependency terms before commercial distribution. The model catalogue is provided by WebLLM and may change.
 
 ## Deployment
 
-The frontend is designed for static hosting such as GitHub Pages. Large model weights should be hosted separately from this repository and cached by the browser after the visitor chooses a model.
-
-## Important limitations
-
-The first visit may require downloading several gigabytes of model data. WebGPU support and available memory vary by device. Image generation requires a separate image model and is not included merely by adding the chat model.
-
-This repository is under active development; features should be described as available only after they are implemented and tested.
+Cloudflare Pages can host this static app. A deployment is not complete until the Pages project and a successful production deployment are visible in the Cloudflare account.
