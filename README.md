@@ -17,9 +17,9 @@ LeveeAI is a local-first AI workspace. The language model runs in the visitor's 
 ## Live preview
 
 - Production project: https://leveeai.pages.dev
-- Current immutable deployment: https://94d37cc3.leveeai.pages.dev
+- Current immutable deployment: https://8bb3a695.leveeai.pages.dev
 
-The first production deployment was uploaded directly to Cloudflare Pages. Git-based automatic deployments are not connected yet because the Cloudflare Pages Git integration returned an internal installation error. New commits to GitHub therefore do not automatically update the live site until a deployment pipeline is connected.
+The current production deployment was uploaded directly to Cloudflare Pages and includes privacy-focused response headers. Git-based automatic deployments are not connected yet because the Cloudflare Pages Git integration returned an internal installation error. New commits to GitHub therefore do not automatically update the live site until a deployment pipeline is connected.
 
 ## Run it
 
