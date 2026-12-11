@@ -12,7 +12,7 @@ LeveeAI is a local-first AI workspace. The language model runs in the visitor's 
 - Local text, Markdown, CSV, JSON, PDF and DOCX extraction (PDF/DOCX libraries are loaded when needed).
 - Browser-side PDF, DOCX and TXT conversation export.
 - Offline mode, ask-first internet setting, clearable local history, responsive interface and reduced-motion support.
-- Lightweight animated ambient background with a CSS/2D experience; no 3D renderer is required for the core workflow.
+- Lightweight Three.js neural-orb visual, animated ambient background, responsive layout and reduced-motion support; core controls remain accessible without WebGL.
 
 ## Run it
 
