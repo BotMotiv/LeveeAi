@@ -8,16 +8,16 @@ LeveeAI is a local-first AI workspace. The language model runs in the visitor's 
 
 - Browser-local model catalogue and WebGPU model loading.
 - Streaming local chat with conversation history stored in the browser.
-- Optional, user-triggered web research. Only the query is sent to a third-party text extraction relay; private chat history and attached files are not sent with it.
+- Optional, user-triggered web research with Offline, Ask-first, and Available-on-click modes. The permission choice lasts for the current browser session. Only the query/public-page retrieval is sent to a third-party text extraction relay; private chat history and attached files are not sent with it.
 - Local text, Markdown, CSV, JSON, PDF and DOCX extraction (PDF/DOCX libraries are loaded when needed).
 - Browser-side PDF, DOCX and TXT conversation export.
-- Offline mode, ask-first internet setting, clearable local history, responsive interface and reduced-motion support.
+- Offline mode, session-scoped internet permission, clearable local history, WebGPU adapter diagnostics, responsive interface and reduced-motion support.
 - Lightweight Three.js neural-orb visual, animated ambient background, responsive layout and reduced-motion support; core controls remain accessible without WebGL.
 
 ## Live preview
 
 - Production project: https://leveeai.pages.dev
-- Current immutable deployment: https://8bb3a695.leveeai.pages.dev
+- Current immutable deployment: https://35b2cfde.leveeai.pages.dev
 
 The current production deployment was uploaded directly to Cloudflare Pages and includes privacy-focused response headers. Git-based automatic deployments are not connected yet because the Cloudflare Pages Git integration returned an internal installation error. New commits to GitHub therefore do not automatically update the live site until a deployment pipeline is connected.
 
