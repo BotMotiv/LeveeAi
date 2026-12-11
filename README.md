@@ -7,19 +7,20 @@ LeveeAI is a local-first AI workspace. The language model runs in the visitor's 
 ## Current application
 
 - Browser-local model catalogue and WebGPU model loading.
-- Streaming local chat with conversation history stored in the browser.
+- Streaming local chat with browser-stored conversation history (optional), a Stop control for interruptible generation, and model unload support.
 - Optional, user-triggered web research with Offline, Ask-first, and Available-on-click modes. The permission choice lasts for the current browser session. Only the query/public-page retrieval is sent to a third-party text extraction relay; private chat history and attached files are not sent with it.
 - Local text, Markdown, CSV, JSON, PDF and DOCX extraction (PDF/DOCX libraries are loaded when needed).
 - Browser-side PDF, DOCX and TXT conversation export.
-- Offline mode, session-scoped internet permission, clearable local history, WebGPU adapter diagnostics, responsive interface and reduced-motion support.
+- Offline mode, session-scoped internet permission, clearable local history, WebGPU adapter diagnostics that distinguish buffer limits from GPU memory, remembered model selection, responsive interface and reduced-motion support.
+- Local document intake has a 20 MB per-file limit; PDF text extraction is capped at 80 pages and extracted context at 35,000 characters. Scanned-PDF OCR is not yet implemented.
 - Lightweight Three.js neural-orb visual, animated ambient background, responsive layout and reduced-motion support; core controls remain accessible without WebGL.
 
 ## Live preview
 
 - Production project: https://leveeai.pages.dev
-- Current immutable deployment: https://35b2cfde.leveeai.pages.dev
+- Current immutable deployment: https://c93483fc.leveeai.pages.dev
 
-The current production deployment was uploaded directly to Cloudflare Pages and includes privacy-focused response headers. Git-based automatic deployments are not connected yet because the Cloudflare Pages Git integration returned an internal installation error. New commits to GitHub therefore do not automatically update the live site until a deployment pipeline is connected.
+The current deployment was uploaded directly to Cloudflare Pages and includes privacy-focused response headers. JavaScript syntax has been checked, but full real-device WebGPU inference and browser interaction testing are still outstanding. Git-based automatic deployments are not connected yet because the Cloudflare Pages Git integration returned an internal installation error. New commits to GitHub therefore do not automatically update the live site until a deployment pipeline is connected.
 
 ## Run it
 
@@ -29,7 +30,7 @@ No Ollama, Python, local inference server, API key, or account is required. The 
 
 ## Privacy boundaries
 
-- Chat inference runs in the browser. Conversation history is stored in browser localStorage when enabled.
+- Chat inference runs in the browser. Conversation history is stored in browser localStorage when enabled. When disabled, previously saved session history is not loaded and the stored history is cleared when the setting is saved.
 - File extraction and document export run in the browser. Files are not uploaded by these features.
 - The website and JavaScript dependencies are downloaded from hosting/CDN providers.
 - When the user explicitly triggers web research, the search query is sent to the configured public web-reading relay. Retrieved public page text is then passed into the local model. Never include private chat history or file contents in a web request.
