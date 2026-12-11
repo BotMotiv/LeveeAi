@@ -29,6 +29,7 @@ function addMessage(role,content){state.history.push({role,content});persist();r
 async function updateDevice(){
  const label=$("deviceLabel"),mem=Number(navigator.deviceMemory)||null,cores=Number(navigator.hardwareConcurrency)||null;
  const priorLoad=(()=>{try{return sessionStorage.getItem("leveeai.modelLoadInProgress")}catch{return null}})();
+ if(priorLoad){try{sessionStorage.removeItem("leveeai.modelLoadInProgress")}catch{}}
  let storageText="Unavailable";try{if(navigator.storage?.estimate){const q=await navigator.storage.estimate();storageText="Used "+(q.usage?Math.round(q.usage/1048576)+" MB":"unknown")+" / "+(q.quota?Math.round(q.quota/1073741824*10)/10+" GB":"unknown")+" browser storage quota"}}catch{}
  let gpuText="Not available",limitsText="",adapterText="";state.adapter=null;state.adapterInfo=null;
  if(navigator.gpu){try{
