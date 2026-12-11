@@ -14,6 +14,13 @@ LeveeAI is a local-first AI workspace. The language model runs in the visitor's 
 - Offline mode, ask-first internet setting, clearable local history, responsive interface and reduced-motion support.
 - Lightweight Three.js neural-orb visual, animated ambient background, responsive layout and reduced-motion support; core controls remain accessible without WebGL.
 
+## Live preview
+
+- Production project: https://leveeai.pages.dev
+- Current immutable deployment: https://94d37cc3.leveeai.pages.dev
+
+The first production deployment was uploaded directly to Cloudflare Pages. Git-based automatic deployments are not connected yet because the Cloudflare Pages Git integration returned an internal installation error. New commits to GitHub therefore do not automatically update the live site until a deployment pipeline is connected.
+
 ## Run it
 
 This is a static browser application. Serve the repository root over HTTP (for example, with any static file server) or deploy it to Cloudflare Pages. Open `index.html` in a modern browser with WebGPU support (current Chrome/Edge desktop recommended).
