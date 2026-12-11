@@ -6,27 +6,26 @@ LeveeAI is a local-first AI workspace. The language model runs in the visitor's 
 
 ## Current application
 
-- Browser-local model catalogue and WebGPU model loading.
+- Browser-local model catalogue with WebGPU acceleration when compatible and a CPU/WebAssembly fallback through Transformers.js.
 - Streaming local chat with browser-stored conversation history (optional), a Stop control for interruptible generation, and model unload support.
 - Optional, user-triggered web research with Offline, Ask-first, and Available-on-click modes. The permission choice lasts for the current browser session. Only the query/public-page retrieval is sent to a third-party text extraction relay; private chat history and attached files are not sent with it.
 - Local text, Markdown, CSV, JSON, PDF and DOCX extraction (PDF/DOCX libraries are loaded when needed).
 - Browser-side PDF, DOCX and TXT conversation export.
-- Offline mode, session-scoped internet permission, clearable local history, WebGPU adapter diagnostics that distinguish buffer limits from GPU memory, remembered model selection, responsive interface and reduced-motion support.
+- Offline mode, session-scoped internet permission, clearable local history, WebGPU adapter diagnostics that distinguish buffer limits from GPU memory, automatic CPU fallback when WebGPU is unavailable or initialization fails, remembered model selection, responsive interface and reduced-motion support.
 - Local document intake has a 20 MB per-file limit; PDF text extraction is capped at 80 pages and extracted context at 35,000 characters. Scanned-PDF OCR is not yet implemented.
 - Lightweight Three.js neural-orb visual, animated ambient background, responsive layout and reduced-motion support; core controls remain accessible without WebGL.
 
 ## Live preview
 
-- Production project: https://leveeai.pages.dev
-- Current immutable deployment: https://c93483fc.leveeai.pages.dev
+- Live application: https://leveeai.owstechgenius.workers.dev/
 
-The current deployment was uploaded directly to Cloudflare Pages and includes privacy-focused response headers. JavaScript syntax has been checked, but full real-device WebGPU inference and browser interaction testing are still outstanding. Git-based automatic deployments are not connected yet because the Cloudflare Pages Git integration returned an internal installation error. New commits to GitHub therefore do not automatically update the live site until a deployment pipeline is connected.
+The live application is served by a Cloudflare Worker. New GitHub commits do not automatically update the Worker; the Worker must be redeployed after code changes. Full real-device inference testing is still required.
 
 ## Run it
 
-This is a static browser application. Serve the repository root over HTTP (for example, with any static file server) or deploy it to Cloudflare Pages. Open `index.html` in a modern browser with WebGPU support (current Chrome/Edge desktop recommended).
+This is a static browser application. Serve the repository root over HTTP (for example, with any static file server) or deploy it to Cloudflare Pages. Open the app in a modern browser. WebGPU is used when a compatible adapter/model is available; otherwise Automatic mode uses Transformers.js with ONNX Runtime WebAssembly on the CPU. CPU mode is more broadly compatible but slower, and model downloads still require an internet connection on first use.
 
-No Ollama, Python, local inference server, API key, or account is required. The initial model download can be several GB; the chosen model is cached by the browser when supported. Actual model availability and performance depend on the browser, GPU, memory, and WebGPU implementation.
+No Ollama, Python, local inference server, API key, or account is required. The CPU fallback currently offers Qwen2.5 0.5B Instruct in 4-bit ONNX form (approximately 786 MB of model weights, plus tokenizer/runtime files). Larger models require more memory and may be impractically slow on CPU. Actual availability and performance depend on browser support, system RAM, CPU speed, storage, and (for GPU mode) graphics hardware.
 
 ## Privacy boundaries
 
