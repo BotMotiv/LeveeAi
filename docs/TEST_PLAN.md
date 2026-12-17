@@ -6,10 +6,10 @@ Do not mark an inference engine production-ready based only on syntax checks or 
 
 | Device class | Required tests |
 |---|---|
-| 8 GB RAM, Core i3, no discrete GPU | Transformers.js CPU; wllama GGUF CPU; model unload; tab stability |
+| 8 GB RAM, Core i3, no discrete GPU | Transformers.js CPU; wllama GGUF CPU fallback; model unload; tab stability |
 | 8–16 GB RAM, integrated GPU | WebGPU adapter, smallest WebLLM model, CPU fallback |
 | Gaming laptop with discrete GPU | WebLLM model sizes, adapter selection, VRAM pressure, unload/reload |
-| High-memory desktop | Larger WebLLM models; wllama WebGPU offload after separately enabling it |
+| High-memory desktop | Larger WebLLM models; wllama WebGPU offload and CPU fallback |
 | Chromium | All primary workflows |
 | Firefox | WebGPU and WebAssembly compatibility; wllama fallback behavior |
 
@@ -20,7 +20,7 @@ Do not mark an inference engine production-ready based only on syntax checks or 
 - Hugging Face GGUF download completes and resumes after an interrupted download.
 - Model is cached in OPFS where supported.
 - 2,048-token context is applied.
-- CPU-only mode is enforced (n_gpu_layers: 0) in the current profile.
+- A compatible WebGPU adapter triggers default GPU layer offload; failed GPU initialization retries CPU mode with `n_gpu_layers: 0`.
 - A short prompt generates a valid chat completion.
 - Streaming updates the chat UI without freezing it.
 - Stop aborts generation and preserves partial output.
