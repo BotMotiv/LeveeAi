@@ -65,7 +65,7 @@ function hasCompatibleGpuModel(){return !!state.adapter&&getGpuModels().some(m=>
 function cpuModeSelected(){const v=$("runtimeSelect").value;return v==="cpu"||v==="gguf"||(v==="auto"&&!hasCompatibleGpuModel())}
 function initModels(){
  const sel=$("modelSelect");sel.innerHTML="";
- if($("runtimeSelect").value==="gguf"){const o=document.createElement("option");o.value="tinyllama-q4km";o.textContent="TinyLlama 1.1B Chat · Q4_K_M · 669 MB";sel.append(o);$("modelMeta").textContent="GGUF via llama.cpp/WebAssembly (wllama 4.1.0). CPU-only initial integration, 2,048-token context. Model files are cached in browser OPFS where supported. First download is about 669 MB plus runtime overhead.";status("GGUF engine ready to initialize. Select Load model to download.");return}
+ if($("runtimeSelect").value==="gguf"){const o=document.createElement("option");o.value="tinyllama-q4km";o.textContent="TinyLlama 1.1B Chat · Q4_K_M · 669 MB";sel.append(o);$("modelMeta").textContent="GGUF via llama.cpp/WebAssembly (wllama 4.1.0). Tries WebGPU offload first when available; falls back to CPU. Model files are cached in browser OPFS where supported. First download is about 669 MB plus runtime overhead.";status("GGUF engine ready to initialize. Select Load model to download.");return}
  if(cpuModeSelected()){
   const o=document.createElement("option");o.value="onnx-community/Qwen2.5-0.5B-Instruct";o.textContent="Qwen2.5 0.5B Instruct · CPU/WASM · ~786 MB";sel.append(o);
   $("modelMeta").textContent="CPU mode uses WebAssembly and system RAM; no compatible GPU is required. First download is approximately 786 MB plus tokenizer/runtime files. Expect slower generation than GPU mode.";
@@ -92,8 +92,21 @@ async function loadWllamaModel(){
   if(!state.wllamaModelManager)state.wllamaModelManager=new mod.ModelManager();
   state.wllama=new mod.Wllama({default:wasmPath},{allowOffline:true,parallelDownloads:3,logger:mod.LoggerWithoutDebug||console,modelManager:state.wllamaModelManager});
   const totalBytes=668788096;
-  await state.wllama.loadModelFromHF({repo:"TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF",file:"tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"},{n_ctx:2048,n_batch:128,n_ubatch:128,n_gpu_layers:0,n_threads:window.crossOriginIsolated?Math.max(1,Math.min(4,cores||2)):1,rpc_workers:0,cache_type_k:"q8_0",cache_type_v:"q8_0",warmup:false,progressCallback:({loaded,total})=>{const pct=total?Math.round(loaded/total*100):0;const line="Downloading GGUF · "+Math.round(loaded/1048576)+" / "+Math.round((total||totalBytes)/1048576)+" MB · "+pct+"%";status(line);$("modelMeta").textContent=line;$("progressBar").style.width=Math.min(100,pct)+"%";}});
-  $("progressBar").style.width="100%";$("modelStatus").textContent="GGUF MODEL READY";$("modelStatus").style.color="var(--mint)";$("promptInput").disabled=false;$("sendBtn").disabled=false;$("promptInput").placeholder="Message your local GGUF model…";$("modelMeta").textContent="TinyLlama 1.1B Chat Q4_K_M loaded with wllama 4.1.0. CPU/WebAssembly, 2,048-token context. Model cached locally where browser OPFS is available.";try{sessionStorage.removeItem("leveeai.modelLoadInProgress")}catch{}status("GGUF model ready. Inference is running locally through llama.cpp/WebAssembly.");toast("GGUF model loaded.");
+  const canUseGpu=!!(navigator.gpu&&state.adapter);
+  const loadOptions={n_ctx:2048,n_batch:128,n_ubatch:128,n_threads:window.crossOriginIsolated?Math.max(1,Math.min(4,cores||2)):1,rpc_workers:0,cache_type_k:"q8_0",cache_type_v:"q8_0",warmup:false,progressCallback:({loaded,total})=>{const pct=total?Math.round(loaded/total*100):0;const line="Downloading GGUF · "+Math.round(loaded/1048576)+" / "+Math.round((total||totalBytes)/1048576)+" MB · "+pct+"%";status(line);$("modelMeta").textContent=line;$("progressBar").style.width=Math.min(100,pct)+"%";}};
+  if(!canUseGpu)loadOptions.n_gpu_layers=0;
+  try{
+   await state.wllama.loadModelFromHF({repo:"TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF",file:"tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"},loadOptions);
+  }catch(gpuError){
+   if(!canUseGpu)throw gpuError;
+   status("WebGPU offload could not initialize. Retrying with CPU/WebAssembly…");
+   $("modelMeta").textContent="GPU initialization failed; retaining the downloaded model and retrying on CPU. "+String(gpuError&&gpuError.message||gpuError);
+   try{await state.wllama.exit()}catch{}
+   state.wllama=new mod.Wllama({default:wasmPath},{allowOffline:true,parallelDownloads:3,logger:mod.LoggerWithoutDebug||console,modelManager:state.wllamaModelManager});
+   loadOptions.n_gpu_layers=0;
+   await state.wllama.loadModelFromHF({repo:"TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF",file:"tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"},loadOptions);
+  }
+  $("progressBar").style.width="100%";$("modelStatus").textContent="GGUF MODEL READY";$("modelStatus").style.color="var(--mint)";$("promptInput").disabled=false;$("sendBtn").disabled=false;$("promptInput").placeholder="Message your local GGUF model…";$("modelMeta").textContent="TinyLlama 1.1B Chat Q4_K_M loaded with wllama 4.1.0. "+(canUseGpu&&loadOptions.n_gpu_layers===undefined?"WebGPU offload enabled (all layers by default).":"CPU/WebAssembly mode.")+" 2,048-token context. Model cached locally where browser OPFS is available.";try{sessionStorage.removeItem("leveeai.modelLoadInProgress")}catch{}status("GGUF model ready. Inference is running locally through llama.cpp/WebAssembly.");toast("GGUF model loaded.");
  }catch(e){try{sessionStorage.removeItem("leveeai.modelLoadInProgress")}catch{}if(state.wllama){try{await state.wllama.exit()}catch{}state.wllama=null}const raw=String(e&&e.message||e||"Unknown error");$("modelMeta").textContent="wllama/GGUF load failed: "+raw;status("GGUF model load failed: "+raw);toast("GGUF load failed — see model details.");}
  finally{btn.disabled=false;$("modelSelect").disabled=false;$("runtimeSelect").disabled=false;}
 }
